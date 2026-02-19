@@ -1,4 +1,4 @@
-use std::{fs, process};
+use std::{fs, path::PathBuf, process};
 
 use clap::Parser;
 use walkdir::{DirEntry, WalkDir};
@@ -20,7 +20,7 @@ struct Args {
 
     /// Path
     #[arg()]
-    paths: Vec<String>,
+    paths: Vec<PathBuf>,
 }
 
 fn main() {
@@ -45,7 +45,11 @@ fn main() {
         let metadata = match fs::symlink_metadata(cur_path) {
             Ok(metadata) => metadata,
             Err(err) => {
-                printer.stderr(format!["Failed to get metadata for {}: {}", cur_path, err]);
+                printer.stderr(format![
+                    "Failed to get metadata for {}: {}",
+                    cur_path.display(),
+                    err
+                ]);
                 errors += 1;
                 continue;
             }
@@ -53,10 +57,14 @@ fn main() {
         let file_type = metadata.file_type();
 
         if !file_type.is_dir() {
-            printer.verbose(format!["Deleting: {}", cur_path]);
+            printer.verbose(format!["Deleting: {}", cur_path.display()]);
 
             if let Err(err) = fs::remove_file(cur_path) {
-                printer.stderr(format!["Failed to delete file {}: {}", cur_path, err]);
+                printer.stderr(format![
+                    "Failed to delete file {}: {}",
+                    cur_path.display(),
+                    err
+                ]);
                 errors += 1;
             } else {
                 deleted_files += 1;
