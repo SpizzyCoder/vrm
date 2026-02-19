@@ -1,4 +1,4 @@
-use std::{fs, path::Path};
+use std::{fs, path::Path, process};
 
 use clap::Parser;
 use walkdir::{DirEntry, WalkDir};
@@ -31,14 +31,14 @@ fn main() {
 
     if args.verbose && args.quiet {
         eprintln!["Can't have both --verbose and --quiet"];
-        return (1);
+        process::exit(1);
     }
 
     let printer: Printer = Printer::new(&args);
 
     if args.paths.len() < 1 {
         printer.stderr(format!["Must have at least one argument"]);
-        return (1);
+        process::exit(1);
     }
 
     for cur_path in args.paths.iter() {
@@ -124,6 +124,6 @@ fn main() {
 
     if errors != 0 {
         printer.stdout(format!["Errors: {}", errors]);
-        return (1);
+        process::exit(1);
     }
 }
