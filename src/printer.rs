@@ -1,4 +1,5 @@
 use crate::Args;
+use std::fmt::Display;
 
 pub struct Printer {
     verbose: bool,
@@ -13,17 +14,17 @@ impl Printer {
         };
     }
 
-    pub fn stdout(&self, message: String) {
+    pub fn stdout(&self, message: impl Display) {
         if !self.quiet {
             println!["{}", message];
         }
     }
 
-    pub fn stderr(&self, message: String) {
+    pub fn stderr(&self, message: impl Display) {
         eprintln!["{}", message];
     }
 
-    pub fn verbose(&self, message: String) {
+    pub fn verbose(&self, message: impl Display) {
         if self.verbose {
             self.stdout(message);
         }

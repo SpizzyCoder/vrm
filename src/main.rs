@@ -35,7 +35,7 @@ fn main() {
         let metadata = match fs::symlink_metadata(cur_path) {
             Ok(metadata) => metadata,
             Err(err) => {
-                printer.stderr(format![
+                printer.stderr(format_args![
                     "Failed to get metadata for {}: {}",
                     cur_path.display(),
                     err
@@ -47,10 +47,10 @@ fn main() {
         let file_type = metadata.file_type();
 
         if !file_type.is_dir() {
-            printer.verbose(format!["Deleting: {}", cur_path.display()]);
+            printer.verbose(format_args!["Deleting: {}", cur_path.display()]);
 
             if let Err(err) = fs::remove_file(cur_path) {
-                printer.stderr(format![
+                printer.stderr(format_args![
                     "Failed to delete file {}: {}",
                     cur_path.display(),
                     err
@@ -69,17 +69,20 @@ fn main() {
                 let unwrapped_entry: DirEntry = match entry_res {
                     Ok(entry) => entry,
                     Err(err) => {
-                        printer.stderr(format!["Failed to get entry: {}", err]);
+                        printer.stderr(format_args!["Failed to get entry: {}", err]);
                         errors += 1;
                         continue;
                     }
                 };
 
-                printer.verbose(format!["Deleting: {}", unwrapped_entry.path().display()]);
+                printer.verbose(format_args![
+                    "Deleting: {}",
+                    unwrapped_entry.path().display()
+                ]);
                 let entry_metadata = match fs::symlink_metadata(unwrapped_entry.path()) {
                     Ok(metadata) => metadata,
                     Err(err) => {
-                        printer.stderr(format![
+                        printer.stderr(format_args![
                             "Failed to get metadata for {}: {}",
                             unwrapped_entry.path().display(),
                             err
@@ -91,7 +94,7 @@ fn main() {
                 let entry_file_type = entry_metadata.file_type();
                 if entry_file_type.is_dir() {
                     if let Err(err) = fs::remove_dir(unwrapped_entry.path()) {
-                        printer.stderr(format![
+                        printer.stderr(format_args![
                             "Failed to delete dir {}: {}",
                             unwrapped_entry.path().display(),
                             err
@@ -102,7 +105,7 @@ fn main() {
                     }
                 } else {
                     if let Err(err) = fs::remove_file(unwrapped_entry.path()) {
-                        printer.stderr(format![
+                        printer.stderr(format_args![
                             "Failed to delete file {}: {}",
                             unwrapped_entry.path().display(),
                             err
@@ -117,19 +120,19 @@ fn main() {
     }
 
     if args.verbose {
-        printer.stdout(format!["=========="]);
+        printer.stdout("==========");
     }
 
     if deleted_files != 0 {
-        printer.stdout(format!["Deleted files: {}", deleted_files]);
+        printer.stdout(format_args!["Deleted files: {}", deleted_files]);
     }
 
     if deleted_directories != 0 {
-        printer.stdout(format!["Deleted directories: {}", deleted_directories]);
+        printer.stdout(format_args!["Deleted directories: {}", deleted_directories]);
     }
 
     if errors != 0 {
-        printer.stdout(format!["Errors: {}", errors]);
+        printer.stdout(format_args!["Errors: {}", errors]);
         process::exit(1);
     }
 }
