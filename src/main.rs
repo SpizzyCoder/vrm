@@ -44,8 +44,8 @@ fn main() {
     for cur_path in args.paths.iter() {
         let metadata = match fs::symlink_metadata(cur_path) {
             Ok(metadata) => metadata,
-            Err(_) => {
-                printer.stderr(format!["{} does not exist", cur_path]);
+            Err(err) => {
+                printer.stderr(format!["Failed to get metadata for {}: {}", cur_path, err]);
                 errors += 1;
                 continue;
             }
@@ -78,7 +78,19 @@ fn main() {
                 };
 
                 printer.verbose(format!["Deleting: {}", unwrapped_entry.path().display()]);
-                let entry_file_type = unwrapped_entry.file_type();
+                let entry_metadata = match fs::symlink_metadata(unwrapped_entry.path()) {
+                    Ok(metadata) => metadata,
+                    Err(err) => {
+                        printer.stderr(format![
+                            "Failed to get metadata for {}: {}",
+                            unwrapped_entry.path().display(),
+                            err
+                        ]);
+                        errors += 1;
+                        continue;
+                    }
+                };
+                let entry_file_type = entry_metadata.file_type();
                 if entry_file_type.is_dir() {
                     if let Err(err) = fs::remove_dir(unwrapped_entry.path()) {
                         printer.stderr(format![
