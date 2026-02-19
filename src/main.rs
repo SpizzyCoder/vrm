@@ -52,7 +52,7 @@ fn main() {
         };
         let file_type = metadata.file_type();
 
-        if file_type.is_file() || file_type.is_symlink() {
+        if !file_type.is_dir() {
             printer.verbose(format!["Deleting: {}", cur_path]);
 
             if let Err(err) = fs::remove_file(cur_path) {
@@ -102,7 +102,7 @@ fn main() {
                     } else {
                         deleted_directories += 1;
                     }
-                } else if entry_file_type.is_file() || entry_file_type.is_symlink() {
+                } else {
                     if let Err(err) = fs::remove_file(unwrapped_entry.path()) {
                         printer.stderr(format![
                             "Failed to delete file {}: {}",
@@ -113,17 +113,8 @@ fn main() {
                     } else {
                         deleted_files += 1;
                     }
-                } else {
-                    printer.stderr(format![
-                        "Unsupported type {}",
-                        unwrapped_entry.path().display()
-                    ]);
-                    errors += 1;
                 }
             }
-        } else {
-            printer.stderr(format!["Unsupported type {}", cur_path]);
-            errors += 1;
         }
     }
 
