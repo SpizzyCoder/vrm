@@ -1,8 +1,8 @@
 [package]
 name = "vrm"
-version = "0.1.0"
-edition = "2021"
+version = "0.2.0"
+edition = "2024"
 
 [dependencies]
-clap = { version = "4.5.31", features = ["derive"] }
+clap = { version = "4.5.59", features = ["derive"] }
 walkdir = "2.5.0"
