@@ -1,4 +1,4 @@
-use std::{fs, path::Path, process};
+use std::{fs, process};
 
 use clap::Parser;
 use walkdir::{DirEntry, WalkDir};
@@ -42,13 +42,17 @@ fn main() {
     }
 
     for cur_path in args.paths.iter() {
-        if !Path::new(cur_path).exists() {
-            printer.stderr(format!["{} does not exist", cur_path]);
-            errors += 1;
-            continue;
-        }
+        let metadata = match fs::symlink_metadata(cur_path) {
+            Ok(metadata) => metadata,
+            Err(_) => {
+                printer.stderr(format!["{} does not exist", cur_path]);
+                errors += 1;
+                continue;
+            }
+        };
+        let file_type = metadata.file_type();
 
-        if Path::new(cur_path).is_file() {
+        if file_type.is_file() || file_type.is_symlink() {
             printer.verbose(format!["Deleting: {}", cur_path]);
 
             if let Err(err) = fs::remove_file(cur_path) {
@@ -57,7 +61,7 @@ fn main() {
             } else {
                 deleted_files += 1;
             }
-        } else if Path::new(cur_path).is_dir() {
+        } else if file_type.is_dir() {
             let walk_dir: WalkDir = WalkDir::new(cur_path)
                 .contents_first(true)
                 .follow_links(false)
