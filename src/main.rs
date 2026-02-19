@@ -8,7 +8,12 @@ use printer::Printer;
 
 /// Simple and cross platform cli file/directory deletion tool.
 #[derive(Parser, Debug)]
-#[command(version, about, long_about = None)]
+#[command(
+    version,
+    about,
+    long_about = None,
+    after_help = "License: GNU GPL v3 (or later). See LICENSE for details.\nThis program comes with ABSOLUTELY NO WARRANTY."
+)]
 struct Args {
     /// Verbose
     #[arg(short, long, conflicts_with = "quiet")]
