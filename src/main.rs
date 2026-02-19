@@ -78,7 +78,8 @@ fn main() {
                 };
 
                 printer.verbose(format!["Deleting: {}", unwrapped_entry.path().display()]);
-                if unwrapped_entry.path().is_dir() {
+                let entry_file_type = unwrapped_entry.file_type();
+                if entry_file_type.is_dir() {
                     if let Err(err) = fs::remove_dir(unwrapped_entry.path()) {
                         printer.stderr(format![
                             "Failed to delete dir {}: {}",
@@ -89,7 +90,7 @@ fn main() {
                     } else {
                         deleted_directories += 1;
                     }
-                } else if unwrapped_entry.path().is_file() {
+                } else if entry_file_type.is_file() || entry_file_type.is_symlink() {
                     if let Err(err) = fs::remove_file(unwrapped_entry.path()) {
                         printer.stderr(format![
                             "Failed to delete file {}: {}",
