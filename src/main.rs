@@ -11,7 +11,7 @@ use printer::Printer;
 #[command(version, about, long_about = None)]
 struct Args {
     /// Verbose
-    #[arg(short, long)]
+    #[arg(short, long, conflicts_with = "quiet")]
     verbose: bool,
 
     /// Quiet
@@ -19,7 +19,7 @@ struct Args {
     quiet: bool,
 
     /// Path
-    #[arg()]
+    #[arg(required = true, num_args = 1..)]
     paths: Vec<PathBuf>,
 }
 
@@ -29,17 +29,7 @@ fn main() {
     let mut deleted_directories: u64 = 0;
     let mut errors: u64 = 0;
 
-    if args.verbose && args.quiet {
-        eprintln!["Can't have both --verbose and --quiet"];
-        process::exit(1);
-    }
-
     let printer: Printer = Printer::new(&args);
-
-    if args.paths.len() < 1 {
-        printer.stderr(format!["Must have at least one argument"]);
-        process::exit(1);
-    }
 
     for cur_path in args.paths.iter() {
         let metadata = match fs::symlink_metadata(cur_path) {
