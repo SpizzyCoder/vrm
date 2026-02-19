@@ -31,14 +31,14 @@ fn main() {
 
     if args.verbose && args.quiet {
         eprintln!["Can't have both --verbose and --quiet"];
-        return;
+        return (1);
     }
 
     let printer: Printer = Printer::new(&args);
 
     if args.paths.len() < 1 {
         printer.stderr(format!["Must have at least one argument"]);
-        return;
+        return (1);
     }
 
     for cur_path in args.paths.iter() {
@@ -124,5 +124,6 @@ fn main() {
 
     if errors != 0 {
         printer.stdout(format!["Errors: {}", errors]);
+        return (1);
     }
 }
