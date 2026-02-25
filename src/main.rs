@@ -1,4 +1,8 @@
-use std::{fs, path::PathBuf, process};
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+    process,
+};
 
 use clap::Parser;
 use walkdir::{DirEntry, WalkDir};
@@ -28,6 +32,30 @@ struct Args {
     paths: Vec<PathBuf>,
 }
 
+fn remove_non_directory_path(path: &Path, file_type: fs::FileType) -> io::Result<()> {
+    if !file_type.is_symlink() {
+        return fs::remove_file(path);
+    }
+
+    match fs::remove_file(path) {
+        Ok(()) => Ok(()),
+        Err(file_err) => {
+            #[cfg(windows)]
+            {
+                // Windows directory symlinks/junction-like links may require RemoveDirectory.
+                match fs::remove_dir(path) {
+                    Ok(()) => Ok(()),
+                    Err(_) => Err(file_err),
+                }
+            }
+            #[cfg(not(windows))]
+            {
+                Err(file_err)
+            }
+        }
+    }
+}
+
 fn main() {
     let args: Args = Args::parse();
     let mut deleted_files: u64 = 0;
@@ -54,7 +82,7 @@ fn main() {
         if !file_type.is_dir() {
             printer.verbose(format_args!["Deleting: {}", cur_path.display()]);
 
-            if let Err(err) = fs::remove_file(cur_path) {
+            if let Err(err) = remove_non_directory_path(cur_path, file_type) {
                 printer.stderr(format_args![
                     "Failed to delete file {}: {}",
                     cur_path.display(),
@@ -109,7 +137,9 @@ fn main() {
                         deleted_directories += 1;
                     }
                 } else {
-                    if let Err(err) = fs::remove_file(unwrapped_entry.path()) {
+                    if let Err(err) =
+                        remove_non_directory_path(unwrapped_entry.path(), entry_file_type)
+                    {
                         printer.stderr(format_args![
                             "Failed to delete file {}: {}",
                             unwrapped_entry.path().display(),
